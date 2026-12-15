@@ -67,6 +67,9 @@ select{min-height:48px;width:100%;border:1px solid var(--line);border-radius:14p
 .gal .btn{min-height:40px;font-size:14px;padding:6px 14px}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:40px 20px;text-align:center;color:var(--mute)}
 .msg{font-size:14px;color:var(--mute)}
+.lab{flex-basis:100%;margin:4px 0 -2px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.note{margin:10px 0 0;font-size:14px;color:var(--mute);line-height:1.45}
+.note a{color:var(--navy-ink);font-weight:700}
 .msg:empty{display:none}
 </style>
 
@@ -77,13 +80,14 @@ select{min-height:48px;width:100%;border:1px solid var(--line);border-radius:14p
 
   <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls">
     <b id="fname">Upload file Cetak Stok Promo (.xlsx)</b><span class="btn">Pilih file</span>
-    <span class="hint" id="finfo">Dari portal promo, contoh: Cetak_Stok_Promo_7005_2026-12.xlsx</span></label>
+    <span class="hint" id="finfo">Unduh dari portal promo (menu cetak stok promo toko 7005), contoh: Cetak_Stok_Promo_7005_2026-12.xlsx</span></label>
 
   <h2>1. Toko</h2>
   <select id="store" aria-label="Toko"></select>
 
   <h2>2. Grup promo</h2>
   <div class="chips" id="grp"><p class="hint">Upload file dulu.</p></div>
+  <p class="note">Promo utama dari <a href="https://promo-eigerindo.github.io/Promo/#jalan/2026-12" target="_blank" rel="noopener">portal promo ↗</a>: SMDS Toko beli 1 diskon 30%, beli 2+ diskon 50% (10–31 Des), dan Cashback Rp100rb (min. Rp500rb) / Rp150rb (min. Rp750rb) untuk barang harga normal (14–20 Des, tidak bisa digabung promo lain). Promo Bazaar tidak dipakai.</p>
 
   <h2>3. Kategori <small>(boleh lebih dari satu)</small></h2>
   <div class="chips" id="cats"><p class="hint">Upload file dulu.</p></div>
@@ -118,8 +122,11 @@ const num=n=>Math.round(n).toLocaleString('id-ID');
 const rp=n=>'Rp '+num(n);
 const TC=s=>String(s).toLowerCase().replace(/\b\w/g,m=>m.toUpperCase());
 const ONCLAUDE=location.hostname.endsWith('claude.ai')||/claudeusercontent|claude\.site/.test(location.hostname)||!!window.claude;
-const STORES=[{id:'7005',name:'EIGER Store Pemuda Klaten',short:'EIGER Pemuda Klaten',wa:'0811-2180-0643',until:'s/d 31 Des 2026'}];
-const S={items:[],grp:null,cats:[],seed:0,fmt:'png',pages:[],blobs:[],foto:{},stamp:''};
+const STORES=[{id:'7005',name:'EIGER Store Pemuda Klaten',short:'EIGER Pemuda Klaten',wa:'0811-2180-0643'}];
+/* promo dari portal https://promo-eigerindo.github.io/Promo/#jalan/2026-12 */
+const PORTAL='https://promo-eigerindo.github.io/Promo/#jalan/2026-12';
+const PROMO={tier:{until:'s/d 31 Des 2026'},smds:{until:'s/d 31 Des 2026'}};
+const S={items:[],grp:'tier',cats:[],seed:0,fmt:'png',pages:[],blobs:[],foto:{},stamp:''};
 let dl=null;
 $('#store').innerHTML=STORES.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
 const store=()=>STORES.find(s=>s.id===$('#store').value)||STORES[0];
@@ -166,16 +173,18 @@ const hasFoto=g=>!!S.foto[g];
 const pct=o=>Math.round(o.disc*100);
 function groups(){
   const G=[],t=S.items.filter(o=>o.tier),d=S.items.filter(o=>!o.tier);
-  if(t.length)G.push({id:'tier',label:'Beli 1 -30% · Beli 2 -50%',f:o=>o.tier});
-  if(d.length){G.push({id:'all',label:'Diskon hingga '+Math.max(...d.map(pct))+'%',f:o=>!o.tier});
+  if(t.length)G.push({id:'tier',main:1,label:'★ SMDS Toko · Beli 1 -30% · Beli 2 -50%',f:o=>o.tier});
+  if(d.length){G.push({id:'all',label:'SMDS Up To '+Math.max(...d.map(pct))+'%',f:o=>!o.tier});
     [...new Set(d.map(pct))].sort((a,b)=>b-a).forEach(p=>G.push({id:'d'+p,label:'Diskon '+p+'%',f:o=>!o.tier&&pct(o)===p}))}
   return G;
 }
 const base=()=>{const g=groups().find(x=>x.id===S.grp);return g?S.items.filter(o=>g.f(o)&&(!$('#onlyfoto').checked||hasFoto(o.gen))):[]};
 function renderGroups(){
-  const G=groups();if(!G.find(g=>g.id===S.grp))S.grp=(G.find(g=>g.id==='all')||G[0]||{}).id;
+  const G=groups();if(!G.find(g=>g.id===S.grp))S.grp=(G.find(g=>g.id==='tier')||G[0]||{}).id;
   const of=$('#onlyfoto').checked;
-  $('#grp').innerHTML=G.map(g=>{const n=S.items.filter(o=>g.f(o)&&(!of||hasFoto(o.gen))).length;return `<button class="chip" type="button" data-g="${g.id}" aria-pressed="${g.id===S.grp}" ${n?'':'disabled'}>${esc(g.label)} <small>${n}</small></button>`}).join('');
+  const chip=g=>{const n=S.items.filter(o=>g.f(o)&&(!of||hasFoto(o.gen))).length;return `<button class="chip" type="button" data-g="${g.id}" aria-pressed="${g.id===S.grp}" ${n?'':'disabled'}>${esc(g.label)} <small>${n}</small></button>`};
+  const M=G.filter(g=>g.main),T=G.filter(g=>!g.main);
+  $('#grp').innerHTML=`<p class="lab">Promo utama</p>`+(M.map(chip).join('')||'<p class="hint">SMDS Toko tidak ada di file ini.</p>')+`<button class="chip" type="button" disabled title="Berlaku untuk barang harga normal, file stok promo belum memuat harganya">★ Cashback 100K &amp; 150K <small>14–20 Des</small></button>`+(T.length?`<p class="lab">Tambahan</p>`+T.map(chip).join(''):'');
   renderCats();
 }
 function renderCats(){
@@ -218,7 +227,7 @@ function wrap(t,maxW,lines){const ws=String(t).split(' ');const out=[];let cur='
 function fitImg(im,x,y,w,h){X.fillStyle='#fff';X.fillRect(x,y,w,h);if(!im){X.fillStyle='#f3f3f1';X.fillRect(x,y,w,h);X.fillStyle='#999';X.font=F(600,20);X.textAlign='center';X.fillText('foto belum ada',x+w/2,y+h/2);X.textAlign='left';return}const k=Math.min(w/im.width,h/im.height);X.drawImage(im,x+(w-im.width*k)/2,y+(h-im.height*k)/2,im.width*k,im.height*k)}
 function pill(t,x,y,fs,bg,fg,pad=16){X.font=F(800,fs);const w=X.measureText(t).width+pad*2,h=fs+18;X.fillStyle=bg;rr(x,y,w,h,h/2);X.fill();X.fillStyle=fg;X.textBaseline='middle';X.fillText(t,x+pad,y+h/2+1);X.textBaseline='alphabetic';return w}
 const isTier=p=>p.items.every(o=>o.tier);
-const label=p=>isTier(p)?'Beli 2 Diskon 50%':'Promo Up To '+Math.max(...p.items.map(pct))+'%';
+const label=p=>isTier(p)?'SMDS Toko · Beli 2 Disc 50%':'Promo Up To '+Math.max(...p.items.map(pct))+'%';
 const subOf=p=>isTier(p)?'Beli 1 diskon 30% · beli 2 atau lebih diskon 50%, boleh beda artikel':'Diskon langsung di kasir, selama stok ada';
 const sizeLine=o=>{const s=o.sizes.filter(z=>!/^nos$/i.test(z));return s.length?(s.length>4?s[0]+' – '+s[s.length-1]:s.join(' · ')):'One size'};
 function priceRow(o,x,y,big,small){X.fillStyle='#C8341A';X.font=F(800,small);X.fillText('Rp',x,y);let w=X.measureText('Rp ').width;X.font=F(800,big);X.fillText(num(o.fin),x+w,y);w+=X.measureText(num(o.fin)).width+14;X.fillStyle='#8a8a8a';X.font=F(600,Math.round(small*.8));const t=rp(o.price);X.fillText(t,x+w,y);X.fillRect(x+w,y-Math.round(small*.3),X.measureText(t).width,2)}
@@ -238,7 +247,7 @@ async function drawPage(p,pi,n,fmt){
     X.fillStyle='#111';X.font=F(800,h<250?32:38);wrap(TC(o.name),tw,h<250?1:2).forEach(l=>{ty+=h<250?38:44;X.fillText(l,tx,ty)});
     ty+=28;X.fillStyle='#8a8a8a';X.font=F(500,19);X.fillText('Art. '+o.gen,tx,ty);ty+=12;pill(sizeLine(o),tx,ty,19,'#111','#fff',12);ty+=37+(h<250?44:58);priceRow(o,tx,ty,big,28)});
   const fy=1672;X.font=F(500,22);X.fillStyle='#444';X.fillText('Ready di '+st.short,60,fy);X.font=F(800,24);X.fillStyle='#111';X.fillText('WA '+st.wa,60,fy+32);
-  X.textAlign='right';X.font=F(600,22);X.fillStyle='#444';X.fillText('Promo berlaku '+st.until,1020,fy);X.font=F(500,20);X.fillText('Gambar '+(pi+1)+'/'+n,1020,fy+32);X.textAlign='left';
+  X.textAlign='right';X.font=F(600,22);X.fillStyle='#444';X.fillText('Promo berlaku '+(isTier(p)?PROMO.tier:PROMO.smds).until,1020,fy);X.font=F(500,20);X.fillText('Gambar '+(pi+1)+'/'+n,1020,fy+32);X.textAlign='left';
   if(S.stamp){X.font=F(500,17);X.fillStyle='#999';X.fillText('Stok & harga per '+S.stamp+'. Bisa berubah sewaktu-waktu.',60,fy+62)}
   return await new Promise(r=>cv.toBlob(r,fmt==='png'?'image/png':'image/jpeg',.92));
 }
