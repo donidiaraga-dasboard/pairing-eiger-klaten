@@ -278,7 +278,7 @@ $('#katgo').addEventListener('click',()=>{
   while(mix.length<per*n&&by.some(a=>a.length)){const a=by[i%by.length];const o=a.shift();if(o&&!seen.has(o.gen)){seen.add(o.gen);mix.push(o)}i++}
   if(mix.length<1){msg.textContent='Tidak ada produk untuk jenis barang itu.';return}
   S.pages=[];for(let k=0;k<mix.length;k+=per)S.pages.push({items:mix.slice(k,k+per),kat:true});
-  S.pages.forEach(p=>{const c=[...new Set(p.items.map(o=>TC(o.lv4)))];p.t=c.length>2?c.slice(0,2).join(', ')+' & lainnya':c.join(' & ')});
+  S.pages.forEach(p=>{const c=[...new Set(p.items.map(o=>TC(o.lv4)))];p.t=c.length>3?c.slice(0,2).join(', ')+' & lainnya':c.length>2?c.slice(0,-1).join(', ')+' & '+c[c.length-1]:c.join(' & ')});
   S.curTheme=null;msg.textContent=S.pages.length+' gambar dibuat dari '+mix.length+' produk. Tekan lagi untuk susunan lain.';renderAll();
 });
 
