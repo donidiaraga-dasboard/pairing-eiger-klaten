@@ -24,7 +24,7 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="wait">
 <style>
 :root{--bg:light-dark(#f4f5f7,#0f1115);--card:light-dark(#fff,#181b21);--ink:light-dark(#14171c,#eef0f3);--mute:light-dark(#6a717d,#9aa1ad);--faint:light-dark(#9aa1ad,#6a717d);--line:light-dark(#e6e8ec,#2a2e36);--navy:#14306B;--navy-ink:light-dark(#14306B,#a9bdf0);--navy-bg:light-dark(#eef2fb,#1a2440);--acc:#E0582A;--sh:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06)}
 body{background:var(--bg);font-size:15px}
@@ -110,19 +110,31 @@ body{background:var(--bg);font-size:15px}
 .ic{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
 .ic:hover{border-color:var(--navy-ink);color:var(--navy-ink)}
 .none{grid-column:1/-1;background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center;color:var(--mute)}
-/* empty / upload */
-.drop{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;min-height:58vh;background:var(--card);border:2px dashed var(--line);border-radius:20px;padding:40px 20px;cursor:pointer}
-.drop.on,.drop:hover{border-color:var(--navy);background:var(--navy-bg)}
+/* upload panel */
+.drop{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px dashed var(--navy-ink);border-radius:16px;padding:14px 16px;cursor:pointer}
+.drop.on,.drop:hover{background:var(--navy-bg)}
 .drop input{display:none}
-.drop .up{width:64px;height:64px;border-radius:18px;background:var(--navy-bg);display:grid;place-items:center;color:var(--navy-ink)}
-.drop .up svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.drop h2{margin:4px 0 0;font-size:22px}
-.drop p{margin:0;color:var(--mute);max-width:440px}
-.drop .cta{margin-top:8px;display:inline-flex;align-items:center;min-height:46px;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;padding:8px 22px}
-.steps{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:18px;color:var(--mute);font-size:13.5px}
-.steps b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--navy-bg);color:var(--navy-ink);font-size:12px;margin-right:6px}
-body:not(.ready) .wrap>.side,body:not(.ready) .tool,body:not(.ready) .gal{display:none}
+.drop .up{width:44px;height:44px;border-radius:12px;background:var(--navy-bg);display:grid;place-items:center;color:var(--navy-ink);flex:none}
+.drop .up svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drop span.t{flex:1;min-width:0}
+.drop b{display:block;font-size:15px}
+.drop small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}
+.drop .cta{flex:none;display:inline-flex;align-items:center;min-height:40px;border-radius:10px;background:var(--navy);color:#fff;font-weight:800;font-size:14px;padding:6px 14px}
 .ready .drop{display:none}
+.wait .tag,.wait .seg2 button{pointer-events:none}
+.ph-note{color:var(--faint);font-size:13.5px;margin:0}
+/* empty preview */
+.ghostcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.frame{aspect-ratio:9/16;border-radius:10px;border:1px solid var(--line);background:#fff;padding:9% 7%;display:flex;flex-direction:column;gap:5%}
+.sk{background:#eef0f3;border-radius:6px}
+.sk.h{height:5%;width:70%;background:#dfe5f3}
+.sk.s{height:2%;width:50%}
+.row-sk{flex:1;display:flex;gap:6%;border:1px solid #eef0f3;border-radius:8px;padding:4%}
+.row-sk .im{width:32%;background:#f3f4f6;border-radius:6px}
+.row-sk .tx{flex:1;display:flex;flex-direction:column;gap:12%;justify-content:center}
+.row-sk .tx i{display:block;height:9px;background:#eef0f3;border-radius:4px}
+.row-sk .tx i:nth-child(2){width:70%}.row-sk .tx i:nth-child(3){width:45%;background:#f6d9cf}
+.ghostcard p{margin:0 2px;color:var(--mute);font-size:13px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14171c;color:#fff;font-size:14px;font-weight:600;padding:10px 16px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:9;max-width:calc(100vw - 32px)}
 </style>
 
@@ -133,15 +145,12 @@ body:not(.ready) .wrap>.side,body:not(.ready) .tool,body:not(.ready) .gal{displa
 </div></header>
 
 <div class="wrap">
-  <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls">
-    <span class="up"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 20h14"/></svg></span>
-    <h2>Upload file stok promo</h2>
-    <p>File <b>Cetak_Stok_Promo_7005</b> (.xlsx) dari portal promo. Seret ke sini atau pilih dari HP / komputer.</p>
-    <span class="cta">Pilih file</span>
-    <span class="steps"><span><b>1</b>Upload file</span><span><b>2</b>Pilih promo &amp; kategori</span><span><b>3</b>Unduh gambar</span></span>
-  </label>
-
   <aside class="side">
+    <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls">
+      <span class="up"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4M5 20h14"/></svg></span>
+      <span class="t"><b>Upload file stok promo</b><small>Cetak_Stok_Promo_7005 (.xlsx) dari portal promo</small></span>
+      <span class="cta">Pilih file</span>
+    </label>
     <section class="panel">
       <div class="ph"><h2>Promo</h2></div>
       <div id="grp"></div>
@@ -208,7 +217,7 @@ async function readFile(f){
     if(!items.length){setFile('','');toast('Tidak ada artikel promo di file ini. Pastikan ini file Cetak Stok Promo.');return}
     const d=new Date();S.stamp=d.getDate()+' '+['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][d.getMonth()]+' '+d.getFullYear()+', '+String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')+' WIB';
     S.items=items;S.cats=[];S.seed=0;S.grp=null;
-    setFile(f.name,items.length+' artikel promo');document.body.classList.add('ready');
+    setFile(f.name,items.length+' artikel promo');document.body.classList.add('ready');document.body.classList.remove('wait');
     renderGroups();update();
   }catch(err){setFile('','');toast('File tidak bisa dibaca: '+err.message)}
 }
@@ -245,18 +254,18 @@ function renderGroups(){
   const G=groups();if(!G.find(g=>g.id===S.grp))S.grp=(G.find(g=>g.id==='tier')||G[0]||{}).id;
   const of=$('#onlyfoto').checked,cnt=g=>S.items.filter(o=>g.f(o)&&(!of||hasFoto(o.gen))).length;
   const M=G.filter(g=>g.main),T=G.filter(g=>!g.main);
-  const card=(id,title,desc,n,dis,tag)=>`<button type="button" class="pcard" data-g="${id}" aria-pressed="${id===S.grp}" ${dis?'disabled':''}><span class="pc-top"><span class="pc-star">★ Utama</span>${tag?`<span class="pc-tag">${tag}</span>`:''}</span><b>${title}</b><span class="pc-d">${desc}</span><span class="pc-n">${dis?'Belum tersedia':n+' artikel'}</span></button>`;
+  const wait=!S.items.length;const card=(id,title,desc,n,dis,tag)=>`<button type="button" class="pcard" data-g="${id}" aria-pressed="${!wait&&id===S.grp}" ${dis||wait?'disabled':''}><span class="pc-top"><span class="pc-star">★ Utama</span>${tag?`<span class="pc-tag">${tag}</span>`:''}</span><b>${title}</b><span class="pc-d">${desc}</span><span class="pc-n">${!S.items.length?'Upload file untuk lihat artikel':dis?'Belum tersedia':n+' artikel'}</span></button>`;
   const tier=M[0];
   $('#grp').innerHTML=`<div class="pgrid">`+
-    card('tier','SMDS Toko','Beli 1 diskon 30% · beli 2+ diskon 50%',tier?cnt(tier):0,!tier||!cnt(tier),'10–31 Des')+
+    card('tier','SMDS Toko','Beli 1 diskon 30% · beli 2+ diskon 50%',tier?cnt(tier):0,S.items.length&&(!tier||!cnt(tier)),'10–31 Des')+
     card('cb','Cashback 100K / 150K','Min. belanja Rp500rb / Rp750rb, barang harga normal',0,true,'14–20 Des')+`</div>`+
-    (T.length?`<p class="sublab">Promo tambahan</p><div class="seg2">`+T.map(g=>{const n=cnt(g);return `<button type="button" data-g="${g.id}" aria-pressed="${g.id===S.grp}" ${n?'':'disabled'}>${esc(g.label.replace('SMDS Up To','Semua s/d'))}<small>${n}</small></button>`}).join('')+`</div>`:'');
+    (wait?`<p class="sublab">Promo tambahan</p><p class="ph-note">SMDS Up To 70% dan pilihan per persen diskon muncul setelah file diupload.</p>`:'')+(T.length?`<p class="sublab">Promo tambahan</p><div class="seg2">`+T.map(g=>{const n=cnt(g);return `<button type="button" data-g="${g.id}" aria-pressed="${g.id===S.grp}" ${n?'':'disabled'}>${esc(g.label.replace('SMDS Up To','Semua s/d'))}<small>${n}</small></button>`}).join('')+`</div>`:'');
   renderCats();
 }
 function renderCats(){
   const c={};base().forEach(o=>{c[o.lv4]=(c[o.lv4]||0)+1});S.cats=S.cats.filter(k=>c[k]);
   const keys=Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b));const tot=Object.values(c).reduce((a,b)=>a+b,0);
-  if(!keys.length){$('#cats').innerHTML='<p class="muted">Tidak ada produk di promo ini.</p>';$('#catmore').hidden=true;return}
+  if(!keys.length){$('#cats').innerHTML=S.items.length?'<p class="muted">Tidak ada produk di promo ini.</p>':'<p class="ph-note">Daftar kategori (Backpack, Sock, Jacket, Wallet, dll.) muncul setelah file diupload.</p>';$('#catmore').hidden=true;return}
   const LIM=12,show=S.allCats?keys:keys.slice(0,LIM).concat(S.cats.filter(k=>keys.indexOf(k)>=LIM));
   $('#cats').innerHTML=`<button class="tag" type="button" data-c="" aria-pressed="${!S.cats.length}">Semua<small>${tot}</small></button>`+show.map(k=>`<button class="tag" type="button" data-c="${esc(k)}" aria-pressed="${S.cats.includes(k)}">${esc(TC(k))}<small>${c[k]}</small></button>`).join('');
   const more=keys.length-LIM;$('#catmore').hidden=more<=0;$('#catmore').textContent=S.allCats?'Tampilkan lebih sedikit':'+ '+more+' kategori lainnya';
@@ -271,6 +280,7 @@ $('#store').addEventListener('change',update);
 $('#shuffle').addEventListener('click',()=>{S.seed++;update()});
 $('#catmore').addEventListener('click',()=>{S.allCats=!S.allCats;renderCats()});
 $('#reset').addEventListener('click',()=>{$('#file').value='';$('#file').click()});
+function ghost(){const f='<div class="frame"><span class="sk h"></span><span class="sk s"></span>'+'<div class="row-sk"><span class="im"></span><span class="tx"><i></i><i></i><i></i></span></div>'.repeat(4)+'</div>';return [1,2].map(i=>`<div class="ghostcard" aria-hidden="true">${f}<p>Gambar ${i}</p></div>`).join('')}
 function setFile(name,info){$('#fn').textContent=name;$('#fi').textContent=info}
 let tt;function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4000)}
 
@@ -328,7 +338,7 @@ async function drawPage(p,pi,n,fmt){
 let drawing=0;
 async function update(){
   const id=++drawing;S.pages=S.items.length?build():[];
-  $('#count').textContent='';if(!S.pages.length){S.blobs=[];$('#gal').innerHTML=S.items.length?'<div class="none">Tidak ada produk untuk pilihan ini. Coba promo atau kategori lain.</div>':'';return}
+  $('#count').textContent='';if(!S.pages.length){S.blobs=[];$('#gal').innerHTML=S.items.length?'<div class="none">Tidak ada produk untuk pilihan ini. Coba promo atau kategori lain.</div>':ghost();$('#count').textContent=S.items.length?'':'Belum ada file';return}
   $('#gal').classList.add('busy');
   try{await document.fonts.load(F(800,40));await document.fonts.load(F(600,28))}catch(e){}
   const out=[];for(let i=0;i<S.pages.length;i++){const b=await drawPage(S.pages[i],i,S.pages.length,S.fmt);if(id!==drawing)return;out.push(b)}
@@ -355,7 +365,7 @@ async function saveBlob(blob,name){
 (async()=>{
   if(ONCLAUDE&&window.claude)claude.use('downloads').then(d=>{dl=d}).catch(()=>{});
   try{const r=await fetch('foto.json',{cache:'no-cache'});if(r.ok){const f={};(await r.json()).forEach(g=>{f[String(g)]='img/'+g+'.jpg'});S.foto=f}}catch(e){}
-  if(S.items.length){renderGroups();update()}
+  renderGroups();update()
 })();
 }
 </script>
