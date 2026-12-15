@@ -62,8 +62,8 @@ body{background:var(--bg);font-size:15px}
 .pcard[aria-pressed=true]{border-color:var(--navy);background:var(--navy-bg);box-shadow:inset 0 0 0 1px var(--navy)}
 .pcard:disabled{cursor:not-allowed;opacity:.55}
 .pc-top{display:flex;width:100%;align-items:center;gap:6px;margin-bottom:4px}
-.pc-star{font-size:11px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
-.pc-tag{margin-left:auto;font-size:11px;font-weight:700;color:var(--mute);background:var(--bg);border-radius:6px;padding:1px 6px}
+.pc-star{white-space:nowrap;font-size:11px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.pc-tag{white-space:nowrap;margin-left:auto;font-size:11px;font-weight:700;color:var(--mute);background:var(--bg);border-radius:6px;padding:1px 6px}
 .pcard b{font-size:16px;line-height:1.2}
 .pc-d{font-size:12.5px;color:var(--mute);line-height:1.35}
 .pc-n{margin-top:auto;padding-top:6px;font-size:12.5px;font-weight:700;color:var(--navy-ink)}
@@ -245,7 +245,7 @@ function renderGroups(){
   const G=groups();if(!G.find(g=>g.id===S.grp))S.grp=(G.find(g=>g.id==='tier')||G[0]||{}).id;
   const of=$('#onlyfoto').checked,cnt=g=>S.items.filter(o=>g.f(o)&&(!of||hasFoto(o.gen))).length;
   const M=G.filter(g=>g.main),T=G.filter(g=>!g.main);
-  const card=(id,title,desc,n,dis,tag)=>`<button type="button" class="pcard" data-g="${id}" aria-pressed="${id===S.grp}" ${dis?'disabled':''}><span class="pc-top"><span class="pc-star">★ Promo utama</span>${tag?`<span class="pc-tag">${tag}</span>`:''}</span><b>${title}</b><span class="pc-d">${desc}</span><span class="pc-n">${dis?'Belum tersedia':n+' artikel'}</span></button>`;
+  const card=(id,title,desc,n,dis,tag)=>`<button type="button" class="pcard" data-g="${id}" aria-pressed="${id===S.grp}" ${dis?'disabled':''}><span class="pc-top"><span class="pc-star">★ Utama</span>${tag?`<span class="pc-tag">${tag}</span>`:''}</span><b>${title}</b><span class="pc-d">${desc}</span><span class="pc-n">${dis?'Belum tersedia':n+' artikel'}</span></button>`;
   const tier=M[0];
   $('#grp').innerHTML=`<div class="pgrid">`+
     card('tier','SMDS Toko','Beli 1 diskon 30% · beli 2+ diskon 50%',tier?cnt(tier):0,!tier||!cnt(tier),'10–31 Des')+
